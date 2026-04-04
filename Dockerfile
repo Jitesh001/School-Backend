@@ -17,6 +17,9 @@ COPY . .
 # Create upload directory
 RUN mkdir -p /app/uploads
 
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
+
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+CMD ["./entrypoint.sh"]

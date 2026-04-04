@@ -26,6 +26,19 @@ services:
       timeout: 5s
       retries: 5
 
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      POSTGRES_DB: school_db
+      POSTGRES_USER: jitesh
+      POSTGRES_PASSWORD: ""
+      DB_HOST: db
+      DB_PORT: 5432
+    depends_on:
+      db:
+        condition: service_healthy
+
   app:
     build: .
     environment:
@@ -39,8 +52,8 @@ services:
       APP_ENV: production
       ALLOWED_ORIGINS: "http://localhost:3000,http://localhost:5173,http://localhost"
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     volumes:
@@ -60,8 +73,8 @@ services:
       APP_ENV: production
       ALLOWED_ORIGINS: "http://localhost:3000,http://localhost:5173,http://localhost"
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     volumes:

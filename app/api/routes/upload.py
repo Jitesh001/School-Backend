@@ -9,7 +9,7 @@ from app.schemas.common import PresignedUrlRequest, PresignedUrlResponse
 
 router = APIRouter(prefix="/upload", tags=["Upload"])
 
-LOCAL_UPLOAD_DIR = Path(__file__).resolve().parent.parent.parent / "uploads"
+LOCAL_UPLOAD_DIR = Path(__file__).resolve().parent.parent.parent.parent / "uploads"
 LOCAL_UPLOAD_DIR.mkdir(exist_ok=True)
 
 
