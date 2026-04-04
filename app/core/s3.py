@@ -8,16 +8,16 @@ from app.core.config import settings
 
 
 def get_s3_client():
-    """Get S3 client. In dev mode without AWS creds, returns None."""
-    if not settings.AWS_ACCESS_KEY_ID:
-        return None
-    return boto3.client(
-        "s3",
-        region_name=settings.AWS_REGION,
-        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
-        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
-        config=Config(signature_version="s3v4"),
-    )
+    """Get S3 client using explicit creds if set, otherwise the default AWS credential chain."""
+    kwargs = {
+        "region_name": settings.AWS_REGION,
+        "config": Config(signature_version="s3v4"),
+    }
+    if settings.AWS_ACCESS_KEY_ID and settings.AWS_SECRET_ACCESS_KEY:
+        kwargs["aws_access_key_id"] = settings.AWS_ACCESS_KEY_ID
+        kwargs["aws_secret_access_key"] = settings.AWS_SECRET_ACCESS_KEY
+
+    return boto3.client("s3", **kwargs)
 
 
 def generate_presigned_upload_url(file_name: str, content_type: str, folder: str = "uploads") -> dict | None:
